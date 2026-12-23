@@ -2,7 +2,7 @@
 
 ## Overview
 
-An FPGA-based hardware accelerator for quantized AI inference and synthetic particle detector event classification, implemented from scratch in VHDL.
+An FPGA-based hardware accelerator for quantized AI inference and synthetic particle detector event classification, implemented from scratch in VHDL
 
 ## Hardware and Tools
 
@@ -28,7 +28,7 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 
 - [x] FPGA bring-up and LED counter
 - [x] Signed INT8 multiply-accumulate processing element
-- [ ] 2x2 systolic array
+- [x] 2x2 systolic array
 - [ ] 4x4 systolic array
 - [ ] Matrix controller and memory buffers
 - [ ] Python reference model
@@ -50,7 +50,9 @@ fpga-int8-accelerator/
     ├── mac_selftest.vhd
     ├── tb_mac_pe.vhd
     ├── tb_mac_selftest.vhd
-    └── arty_mac_test.xdc
+    ├── arty_mac_test.xdc
+    ├── systolic_array_2x2.vhd
+    └── tb_systolic_array_2x2.vhd
 ```
 
 ## Development Log
@@ -64,3 +66,18 @@ fpga-int8-accelerator/
 
 - Designed an INT8 multiply-accumulate (MAC) unit with a 32-bit accumulator
 - Successfully tested the MAC in simulation and on the Arty S7-25 FPGA using 10 test cases
+
+### Session 3
+
+- Implemented and verified a 2x2 output-stationary INT8 systolic array
+- Synthesized the design using four DSP48E1 slices with zero LUTs and slice flip-flops
+
+## Resource Utilization
+
+### 2x2 Systolic Array — Post Synthesis
+
+| Resource | Used | Available | Utilization |
+|---|---:|---:|---:|
+| LUTs | 0 | 14,600 | 0.00% |
+| Slice Flip-Flops | 0 | 29,200 | 0.00% |
+| DSP48E1 | 4 | 80 | 5.00% |
