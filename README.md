@@ -29,7 +29,7 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 - [x] FPGA bring-up and LED counter
 - [x] Signed INT8 multiply-accumulate processing element
 - [x] 2x2 systolic array
-- [ ] 4x4 systolic array
+- [x] 4x4 systolic array
 - [ ] Matrix controller and memory buffers
 - [ ] Python reference model
 - [ ] UART hardware/software interface
@@ -39,20 +39,21 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 ## Repository Structure
 
 ```
-fpga-int8-accelerator/
-├── README.md
 ├── bringup/
+│   ├── arty_s7_25.xdc
 │   ├── led_blink.vhd
-│   ├── tb_led_blink.vhd
-│   └── arty_s7_25.xdc
-└── mac/
-    ├── mac_pe.vhd
-    ├── mac_selftest.vhd
-    ├── tb_mac_pe.vhd
-    ├── tb_mac_selftest.vhd
-    ├── arty_mac_test.xdc
-    ├── systolic_array_2x2.vhd
-    └── tb_systolic_array_2x2.vhd
+│   └── tb_led_blink.vhd
+├── mac/
+│   ├── arty_mac_test.xdc
+│   ├── mac_pe.vhd
+│   ├── mac_selftest.vhd
+│   ├── systolic_array.vhd
+│   ├── systolic_array_2x2.vhd
+│   ├── tb_mac_pe.vhd
+│   ├── tb_mac_selftest.vhd
+│   ├── tb_systolic_array.vhd
+│   └── tb_systolic_array_2x2.vhd
+└── README.md
 ```
 
 ## Development Log
@@ -72,12 +73,25 @@ fpga-int8-accelerator/
 - Implemented and verified a 2x2 output-stationary INT8 systolic array
 - Synthesized the design using four DSP48E1 slices with zero LUTs and slice flip-flops
 
+### Session 4
+- Implemented a parameterizable systolic array with 16 parallel INT8 MACs and an automated testbench
+- Successfully synthesized using 16 DSPs (20%), 8 flip-flops, 0 LUTs, and 0 BRAM
+
 ## Resource Utilization
 
-### 2x2 Systolic Array — Post Synthesis
+### 2x2 Systolic Array
 
 | Resource | Used | Available | Utilization |
 |---|---:|---:|---:|
 | LUTs | 0 | 14,600 | 0.00% |
 | Slice Flip-Flops | 0 | 29,200 | 0.00% |
 | DSP48E1 | 4 | 80 | 5.00% |
+
+### 4x4 Systolic Array
+
+| Resource | Used | Available | Utilization |
+|---|---:|---:|---:|
+| LUTs | 0 | 14,600 | 0.00% |
+| Flip-Flops | 8 | 29,200 | 0.03% |
+| DSP48E1 | 16 | 80 | 20.00% |
+| BRAM | 0 | 45 | 0.00% |
