@@ -30,7 +30,7 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 - [x] Signed INT8 multiply-accumulate processing element
 - [x] 2x2 systolic array
 - [x] 4x4 systolic array
-- [ ] Matrix controller and memory buffers
+- [x] Matrix controller and memory buffers
 - [ ] Python reference model
 - [ ] UART hardware/software interface
 - [ ] Particle detector event classification
@@ -47,10 +47,12 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 │   ├── arty_mac_test.xdc
 │   ├── mac_pe.vhd
 │   ├── mac_selftest.vhd
+│   ├── matrix_controller.vhd
 │   ├── systolic_array.vhd
 │   ├── systolic_array_2x2.vhd
 │   ├── tb_mac_pe.vhd
 │   ├── tb_mac_selftest.vhd
+│   ├── tb_matrix_controller.vhd
 │   ├── tb_systolic_array.vhd
 │   └── tb_systolic_array_2x2.vhd
 └── README.md
@@ -66,7 +68,7 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 ### Session 2
 
 - Designed an INT8 multiply-accumulate (MAC) unit with a 32-bit accumulator
-- Successfully tested the MAC in simulation and on the Arty S7-25 FPGA using 10 test cases
+- Tested the MAC in simulation and on the Arty S7-25 FPGA using 10 test cases
 
 ### Session 3
 
@@ -75,7 +77,11 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 
 ### Session 4
 - Implemented a parameterizable systolic array with 16 parallel INT8 MACs and an automated testbench
-- Successfully synthesized using 16 DSPs (20%), 8 flip-flops, 0 LUTs, and 0 BRAM
+- Synthesized using 16 DSPs (20%), 8 flip-flops, 0 LUTs, and 0 BRAM
+
+### Session 5
+- Implemented an automatic matrix controller with input/output buffers, operand scheduling, and a self checking testbench
+- Synthesized using 16 DSPs (20%), 182 LUTs, and 785 flip-flops
 
 ## Resource Utilization
 
@@ -95,3 +101,13 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 | Flip-Flops | 8 | 29,200 | 0.03% |
 | DSP48E1 | 16 | 80 | 20.00% |
 | BRAM | 0 | 45 | 0.00% |
+
+### 4x4 Systolic Array with Matrix Controller
+
+| Resource | Used | Available | Utilization |
+|---|---:|---:|---:|
+| LUTs | 182 | 14,600 | 1.25% |
+| Flip-Flops | 785 | 29,200 | 2.69% |
+| DSP48E1 | 16 | 80 | 20.00% |
+| BRAM | Unconfirmed | 45 | N/A |
+| Inferred Latches | 0 | - | - |
