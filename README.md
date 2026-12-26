@@ -44,12 +44,14 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 │   ├── led_blink.vhd
 │   └── tb_led_blink.vhd
 ├── mac/
+|   ├── accelerator_selftest.vhd
 │   ├── arty_mac_test.xdc
 │   ├── mac_pe.vhd
 │   ├── mac_selftest.vhd
 │   ├── matrix_controller.vhd
 │   ├── systolic_array.vhd
 │   ├── systolic_array_2x2.vhd
+|   ├── tb_accelerator_selftest.vhd
 │   ├── tb_mac_pe.vhd
 │   ├── tb_mac_selftest.vhd
 │   ├── tb_matrix_controller.vhd
@@ -83,6 +85,10 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 - Implemented an automatic matrix controller with input/output buffers, operand scheduling, and a self checking testbench
 - Synthesized using 16 DSPs (20%), 182 LUTs, and 785 flip-flops
 
+### Session 6
+- Implemented and programmed the complete 4x4 INT8 systolic-array self-test on the Arty S7-25 FPGA
+- Verified three matrix test cases (mixed-sign, identity, and INT8 boundary) and 12-cycle transaction latency with zero timing violations
+
 ## Resource Utilization
 
 ### 2x2 Systolic Array
@@ -111,3 +117,12 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 | DSP48E1 | 16 | 80 | 20.00% |
 | BRAM | Unconfirmed | 45 | N/A |
 | Inferred Latches | 0 | - | - |
+
+### Full 4x4 Accelerator Self-Test
+
+| Resource | Used | Available | Utilization |
+|---|---:|---:|---:|
+| LUTs | 256 | 14,600 | 1.75% |
+| Flip-Flops | 542 | 29,200 | 1.86% |
+| DSP48E1 | 16 | 80 | 20.00% |
+| I/O | 3 | 150 | 2.00% |
