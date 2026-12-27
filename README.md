@@ -11,6 +11,7 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 - AMD Vivado 2025.2
 - VHDL
 - Python and NumPy (planned)
+- Onboard USB-UART interface
 
 ## Target Architecture
 
@@ -20,9 +21,14 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 | Processing Elements | 16 |
 | Input Precision | Signed INT8 |
 | Accumulator Precision | Signed INT32 |
+| Current FPGA Clock Frequency | 12 MHz |
 | Target Clock Frequency | 100 MHz |
-| Theoretical Peak Performance | 3.2 GOPS (2 operations per MAC per cycle) |
+| Compute Latency | 10 clock cycles |
+| Start-to-Done Latency | 12 clock cycles |
+| Theoretical Peak Performance | 3.2 GOPS at 100 MHz |
 | Communication | USB-UART |
+| UART Baud Rate | 115200 |
+| UART Frame Format | 8N1 |
 
 ## Project Roadmap
 
@@ -31,8 +37,12 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 - [x] 2x2 systolic array
 - [x] 4x4 systolic array
 - [x] Matrix controller and memory buffers
+- [x] Full accelerator hardware verification
+- [x] UART transmitter design and verification
+- [ ] UART receiver design and verification
+- [ ] UART communication protocol
 - [ ] Python reference model
-- [ ] UART hardware/software interface
+- [ ] Python-to-FPGA matrix multiplication
 - [ ] Particle detector event classification
 - [ ] Performance benchmarking
 
@@ -43,20 +53,28 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 │   ├── arty_s7_25.xdc
 │   ├── led_blink.vhd
 │   └── tb_led_blink.vhd
-├── mac/
-|   ├── accelerator_selftest.vhd
+├── hardware_test/
+│   ├── accelerator_selftest.vhd
 │   ├── arty_mac_test.xdc
-│   ├── mac_pe.vhd
+│   ├── arty_uart_test.xdc
 │   ├── mac_selftest.vhd
+│   └── uart_tx_demo.vhd
+├── rtl/
+│   ├── mac_pe.vhd
 │   ├── matrix_controller.vhd
 │   ├── systolic_array.vhd
 │   ├── systolic_array_2x2.vhd
-|   ├── tb_accelerator_selftest.vhd
+│   └── uart_tx.vhd
+├── testbench/
+│   ├── tb_accelerator_selftest.vhd
 │   ├── tb_mac_pe.vhd
 │   ├── tb_mac_selftest.vhd
 │   ├── tb_matrix_controller.vhd
 │   ├── tb_systolic_array.vhd
-│   └── tb_systolic_array_2x2.vhd
+│   ├── tb_systolic_array_2x2.vhd
+│   └── tb_uart_tx.vhd
+├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
@@ -88,6 +106,10 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 ### Session 6
 - Implemented and programmed the complete 4x4 INT8 systolic-array self-test on the Arty S7-25 FPGA
 - Verified three matrix test cases (mixed-sign, identity, and INT8 boundary) and 12-cycle transaction latency with zero timing violations
+
+### Session 7
+- Implemented a parameterizable 8N1 UART transmitter in VHDL with a self checking testbench
+- Verified serial communication from the FPGA to PC at 115200 baud using PySerial
 
 ## Resource Utilization
 
@@ -126,3 +148,18 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 | Flip-Flops | 542 | 29,200 | 1.86% |
 | DSP48E1 | 16 | 80 | 20.00% |
 | I/O | 3 | 150 | 2.00% |
+
+### UART Performance and Verification
+
+| Parameter | Value |
+|---|---:|
+| System Clock Frequency | 12 MHz |
+| Target Baud Rate | 115200 |
+| Calculated Actual Baud Rate | 115384.6 |
+| Baud Rate Error | +0.16% |
+| Clock Cycles per Bit | 104 |
+| Clock Cycles per Byte | 1040 |
+| Bit Duration | 8.67 us |
+| Byte Transmission Duration | 86.67 us |
+| Frame Format | 8N1 |
+| Bit Order | LSB First |
