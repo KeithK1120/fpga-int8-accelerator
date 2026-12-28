@@ -10,7 +10,8 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 - AMD/Xilinx Spartan-7 FPGA
 - AMD Vivado 2025.2
 - VHDL
-- Python and NumPy (planned)
+- Python and PySerial
+- NumPy (planned)
 - Onboard USB-UART interface
 
 ## Target Architecture
@@ -39,7 +40,8 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 - [x] Matrix controller and memory buffers
 - [x] Full accelerator hardware verification
 - [x] UART transmitter design and verification
-- [ ] UART receiver design and verification
+- [x] UART receiver design and verification
+- [x] Bidirectional UART hardware verification
 - [ ] UART communication protocol
 - [ ] Python reference model
 - [ ] Python-to-FPGA matrix multiplication
@@ -57,14 +59,17 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 │   ├── accelerator_selftest.vhd
 │   ├── arty_mac_test.xdc
 │   ├── arty_uart_test.xdc
+│   ├── arty_uart_echo.xdc
 │   ├── mac_selftest.vhd
-│   └── uart_tx_demo.vhd
+│   ├── uart_tx_demo.vhd
+│   └── uart_echo_demo.vhd
 ├── rtl/
 │   ├── mac_pe.vhd
 │   ├── matrix_controller.vhd
 │   ├── systolic_array.vhd
 │   ├── systolic_array_2x2.vhd
-│   └── uart_tx.vhd
+│   ├── uart_tx.vhd
+│   └── uart_rx.vhd
 ├── testbench/
 │   ├── tb_accelerator_selftest.vhd
 │   ├── tb_mac_pe.vhd
@@ -72,7 +77,10 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 │   ├── tb_matrix_controller.vhd
 │   ├── tb_systolic_array.vhd
 │   ├── tb_systolic_array_2x2.vhd
-│   └── tb_uart_tx.vhd
+│   ├── tb_uart_tx.vhd
+│   └── tb_uart_rx.vhd
+├── python/
+│   └── test_uart_echo.py
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -110,6 +118,10 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 ### Session 7
 - Implemented a parameterizable 8N1 UART transmitter in VHDL with a self checking testbench
 - Verified serial communication from the FPGA to PC at 115200 baud using PySerial
+
+### Session 8
+- Implemented and verified a UART receiver with two-stage synchronization, midpoint sampling, and framing-error detection
+- Verified bidirectional communication between the FPGA and PC at 115200 baud using an automated Python echo test
 
 ## Resource Utilization
 
@@ -163,3 +175,8 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 | Byte Transmission Duration | 86.67 us |
 | Frame Format | 8N1 |
 | Bit Order | LSB First |
+| Start Bit Midpoint Sampling | 52 clock cycles |
+| Input Synchronization | Two-stage flip-flop synchronizer |
+| Framing Error Detection | Implemented |
+| Bidirectional Communication | Verified |
+| Hardware Echo Test | 6/6 passed |
