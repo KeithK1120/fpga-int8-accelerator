@@ -11,12 +11,12 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 - AMD Vivado 2025.2
 - VHDL
 - Python and PySerial
-- NumPy (planned)
+- NumPy
 - Onboard USB-UART interface
 
 ## Target Architecture
 
-| Specification | Design Target |
+| Specification | Value |
 |---|---|
 | Array Architecture | 4x4 Output-Stationary Systolic Array |
 | Processing Elements | 16 |
@@ -26,10 +26,35 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 | Target Clock Frequency | 100 MHz |
 | Compute Latency | 10 clock cycles |
 | Start-to-Done Latency | 12 clock cycles |
-| Theoretical Peak Performance | 3.2 GOPS at 100 MHz |
+| Internal Transaction Latency | 1 us at 12 MHz |
+| Current Theoretical Peak Performance | 384 MOPS at 12 MHz |
+| Target Theoretical Peak Performance | 3.2 GOPS at 100 MHz |
 | Communication | USB-UART |
 | UART Baud Rate | 115200 |
 | UART Frame Format | 8N1 |
+| Request Packet Size | 35 bytes |
+| Response Packet Size | 67 bytes |
+| Error Detection | XOR Checksum |
+| Response Byte Order | Little-Endian |
+| Packet Timeout | 100 ms |
+
+## System Architecture
+
+```
+Python Host (NumPy / PySerial)
+              |
+         USB-UART
+              |
+       UART RX / TX
+              |
+    Matrix Packet Controller
+              |
+      Matrix Controller
+              |
+    4x4 INT8 Systolic Array
+              |
+     16 Parallel MAC Units
+```
 
 ## Project Roadmap
 
@@ -42,9 +67,9 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 - [x] UART transmitter design and verification
 - [x] UART receiver design and verification
 - [x] Bidirectional UART hardware verification
-- [ ] UART communication protocol
-- [ ] Python reference model
-- [ ] Python-to-FPGA matrix multiplication
+- [x] UART communication protocol
+- [x] Python reference model
+- [x] Python-to-FPGA matrix multiplication
 - [ ] Particle detector event classification
 - [ ] Performance benchmarking
 
@@ -69,7 +94,9 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 │   ├── systolic_array.vhd
 │   ├── systolic_array_2x2.vhd
 │   ├── uart_tx.vhd
-│   └── uart_rx.vhd
+│   ├── uart_rx.vhd
+│   ├── matrix_packet_controller.vhd
+│   └── fpga_matrix_accelerator.vhd
 ├── testbench/
 │   ├── tb_accelerator_selftest.vhd
 │   ├── tb_mac_pe.vhd
@@ -78,9 +105,11 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 │   ├── tb_systolic_array.vhd
 │   ├── tb_systolic_array_2x2.vhd
 │   ├── tb_uart_tx.vhd
-│   └── tb_uart_rx.vhd
+│   ├── tb_uart_rx.vhd
+│   └── tb_matrix_packet_controller.vhd
 ├── python/
-│   └── test_uart_echo.py
+│   ├── test_uart_echo.py
+│   └── fpga_interface.py
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -122,6 +151,10 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 ### Session 8
 - Implemented and verified a UART receiver with two-stage synchronization, midpoint sampling, and framing-error detection
 - Verified bidirectional communication between the FPGA and PC at 115200 baud using an automated Python echo test
+
+### Session 9
+- Implemented a UART packet controller with checksum validation and integrated the complete FPGA accelerator
+- Developed a Python interface and verified FPGA matrix multiplication against NumPy reference results
 
 ## Resource Utilization
 
@@ -180,3 +213,47 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 | Framing Error Detection | Implemented |
 | Bidirectional Communication | Verified |
 | Hardware Echo Test | 6/6 passed |
+
+### UART Packet Protocol
+
+| Field | Request | Response |
+|---|---|---|
+| Header | 0xA5 0x5A | 0x5A 0xA5 |
+| Payload | Two INT8 matrices | One INT32 matrix |
+| Payload Size | 32 bytes | 64 bytes |
+| Checksum | 1 byte XOR | 1 byte XOR |
+| Total Packet Size | 35 bytes | 67 bytes |
+
+### End-to-End Accelerator Performance
+
+| Parameter | Value |
+|---|---:|
+| Matrix Dimensions | 4x4 |
+| MAC Operations per Matrix Multiplication | 64 |
+| Internal Compute Latency | 10 clock cycles |
+| Internal Transaction Latency | 1 us |
+| Ideal UART Request Transmission Time | 3.04 ms |
+| Ideal UART Response Transmission Time | 5.82 ms |
+| Ideal Total UART Transmission Time | 8.85 ms |
+| Reference Implementation | NumPy INT32 Matrix Multiplication |
+| Hardware Verification Tests | 23/23 passed |
+| Randomized Matrix Tests | 20/20 passed |
+| Output Values Verified | 368 |
+
+## Running the Accelerator
+
+Install the required Python dependencies:
+
+```bash
+pip install numpy pyserial
+```
+
+Program the Arty S7-25 with the `fpga_matrix_accelerator` bitstream and run:
+
+```bash
+python python/fpga_interface.py COM6
+```
+
+Replace `COM6` with the appropriate serial port.
+
+The program transmits INT8 matrices to the FPGA, receives the INT32 results, verifies correctness against NumPy, and measures transaction latency.
