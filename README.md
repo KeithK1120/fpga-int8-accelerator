@@ -2,7 +2,8 @@
 
 ## Overview
 
-An FPGA-based hardware accelerator for quantized AI inference and synthetic particle detector event classification, implemented from scratch in VHDL
+An FPGA-based INT8 matrix multiplication accelerator built from scratch in VHDL using a 4x4 systolic array. 
+The project uses Python and UART communication to support AI inference and synthetic detector signal classification.
 
 ## Hardware and Tools
 
@@ -121,6 +122,23 @@ Python Host (NumPy / PySerial)
 ├── model/
 │   └── detector_model.npz
 ├── results/
+│   ├── simulation/
+│   │   ├── systolic_2x2_waveform.png
+│   │   ├── matrix_controller_waveform.png
+│   │   ├── accelerator_selftest_waveform.png
+│   │   ├── uart_tx_waveform.webp
+│   │   ├── uart_rx_waveform.webp
+│   │   └── matrix_packet_controller_waveform.png
+│   ├── synthesis/
+│   │   ├── mac_pe_utilization.webp
+│   │   ├── systolic_4x4_slice_logic.png
+│   │   ├── matrix_controller_slice_logic.png
+│   │   └── accelerator_selftest_utilization.webp
+│   ├── timing/
+│   │   └── accelerator_selftest_timing.png
+│   ├── hardware_verification/
+│   │   ├── uart_echo_hardware_test.webp
+│   │   └── matrix_accelerator_hardware_test.webp
 │   ├── detector_pulses.png
 │   └── detector_confusion.png
 ├── .gitignore
@@ -171,7 +189,7 @@ Python Host (NumPy / PySerial)
 
 ### Session 10
 - Generated 3,000 synthetic detector signals and trained a compact 4-4-3 neural network
-- Achieved 97.67% classification accuracy and verified independent NumPy inference
+- Achieved 97.67% floating point test accuracy and verified independent NumPy inference
 
 ## Resource Utilization
 
@@ -256,6 +274,40 @@ Python Host (NumPy / PySerial)
 | Hardware Verification Tests | 23/23 passed |
 | Randomized Matrix Tests | 20/20 passed |
 | Output Values Verified | 368 |
+| Measured Average Transaction Latency | 15.256 ms |
+| Measured Minimum Transaction Latency | 13.766 ms |
+| Measured Maximum Transaction Latency | 15.843 ms |
+
+### Accelerator Self-Test Timing Summary
+
+| Parameter | Value |
+|---|---:|
+| Clock Frequency | 12 MHz |
+| Worst Negative Slack (WNS) | +73.309 ns |
+| Worst Hold Slack (WHS) | +0.111 ns |
+| Total Negative Slack (TNS) | 0 ns |
+| Total Hold Slack (THS) | 0 ns |
+| Failing Timing Endpoints | 0 |
+| Timing Constraints Met | Yes |
+
+## RTL and Hardware Verification
+
+### Matrix Controller Simulation
+
+![Matrix Controller](results/simulation/matrix_controller_waveform.png)
+
+### Accelerator Self-Test Resource Utilization
+
+![Resource Utilization](results/synthesis/accelerator_selftest_utilization.webp)
+
+### Accelerator Self-Test Timing Closure
+
+![Timing Summary](results/timing/accelerator_selftest_timing.png)
+
+### Physical Hardware Verification
+
+- [UART Echo Test Results](results/hardware_verification/uart_echo_hardware_test.webp)
+- [Full FPGA Matrix Verification Results](results/hardware_verification/matrix_accelerator_hardware_test.webp)
 
 ## Detector Signal Classification
 
