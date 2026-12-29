@@ -120,6 +120,7 @@ Python Host (NumPy / PySerial)
 │   ├── detector_inference.py
 │   └── benchmark_accelerator.py
 ├── data/
+│   ├── detector_dataset.npz
 │   └── detector_test.npz
 ├── model/
 │   └── detector_model.npz
