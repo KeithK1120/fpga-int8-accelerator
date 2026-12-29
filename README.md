@@ -75,7 +75,7 @@ Python Host (NumPy / PySerial)
 - [x] Python-to-FPGA matrix multiplication
 - [x] Synthetic detector signal generation
 - [x] Detector classification neural network training
-- [ ] INT8 quantization and FPGA accelerated inference
+- [x] INT8 quantization and FPGA accelerated inference
 - [ ] Performance benchmarking
 
 ## Repository Structure
@@ -116,7 +116,8 @@ Python Host (NumPy / PySerial)
 │   ├── test_uart_echo.py
 │   ├── fpga_interface.py
 │   ├── generate_signals.py
-│   └── train_detector.py
+│   ├── train_detector.py
+│   └── detector_inference.py
 ├── data/
 │   └── detector_test.npz
 ├── model/
@@ -138,9 +139,14 @@ Python Host (NumPy / PySerial)
 │   │   └── accelerator_selftest_timing.png
 │   ├── hardware_verification/
 │   │   ├── uart_echo_hardware_test.webp
-│   │   └── matrix_accelerator_hardware_test.webp
+│   │   ├── matrix_accelerator_hardware_test.webp
+│   │   └── fpga_inference_results.png
+│   ├── software_verification/
+│   │   └── int8_software_results.png
 │   ├── detector_pulses.png
-│   └── detector_confusion.png
+│   ├── detector_confusion.png
+│   ├── detector_int8_confusion.png
+│   └── detector_fpga_confusion.png
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -190,6 +196,10 @@ Python Host (NumPy / PySerial)
 ### Session 10
 - Generated 3,000 synthetic detector signals and trained a compact 4-4-3 neural network
 - Achieved 97.67% floating point test accuracy and verified independent NumPy inference
+
+### Session 11
+- Implemented INT8 quantization and ran neural network matrix operations on the FPGA
+- Achieved 97.83% classification accuracy and verified all 4,800 matrix output values against NumPy
 
 ## Resource Utilization
 
@@ -339,6 +349,38 @@ INT8 systolic array.
 
 ![Confusion Matrix](results/detector_confusion.png)
 
+### FPGA-Accelerated INT8 Inference
+
+The trained neural network was quantized to INT8, with matrix
+multiplication performed on the FPGA and the remaining
+inference operations handled by Python.
+
+| Parameter | Value |
+|---|---:|
+| Floating-Point Accuracy | 97.67% |
+| INT8 Software Accuracy | 97.83% |
+| FPGA-Assisted Accuracy | 97.83% |
+| Test Events | 600 |
+| Verified Matrix Transactions | 300/300 |
+| Verified INT32 Outputs | 4800/4800 |
+| Noise Recall | 100% |
+| Single-Pulse Recall | 98.5% |
+| Pile-up Recall | 95% |
+| Mean Matrix Transaction Latency | 15.512 ms |
+| Total Inference Time | 4.804 s |
+| Amortized Inference Latency | 8.007 ms/event |
+| Throughput | 124.89 events/s |
+
+The FPGA matrix results matched the INT8 software reference exactly.
+
+### FPGA Inference Confusion Matrix
+
+![FPGA Inference Confusion Matrix](results/detector_fpga_confusion.png)
+
+### FPGA Hardware Verification
+
+![FPGA Inference Results](results/hardware_verification/fpga_inference_results.png)
+
 ## Running the Accelerator
 
 Install the required Python dependencies:
@@ -365,6 +407,25 @@ Generate the synthetic detector dataset and train the neural network:
 python python/generate_signals.py
 python python/train_detector.py
 ```
-
 The training program evaluates classification accuracy, generates a
 confusion matrix, and exports model parameters for quantized inference.
+
+### Running INT8 Neural Network Inference
+
+Run the software reference without connecting the FPGA:
+
+```bash
+python python/detector_inference.py
+```
+
+Program the FPGA with the accelerator bitstream and run:
+
+```bash
+python python/detector_inference.py COM6
+```
+
+Replace COM6 with the appropriate serial port.
+
+The program runs inference on 600 synthetic detector signals,
+verifies FPGA matrix outputs against NumPy, and measures
+classification accuracy, latency, and throughput.
