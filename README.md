@@ -76,7 +76,7 @@ Python Host (NumPy / PySerial)
 - [x] Synthetic detector signal generation
 - [x] Detector classification neural network training
 - [x] INT8 quantization and FPGA accelerated inference
-- [ ] Performance benchmarking
+- [x] Performance benchmarking
 
 ## Repository Structure
 
@@ -117,7 +117,8 @@ Python Host (NumPy / PySerial)
 │   ├── fpga_interface.py
 │   ├── generate_signals.py
 │   ├── train_detector.py
-│   └── detector_inference.py
+│   ├── detector_inference.py
+│   └── benchmark_accelerator.py
 ├── data/
 │   └── detector_test.npz
 ├── model/
@@ -134,15 +135,27 @@ Python Host (NumPy / PySerial)
 │   │   ├── mac_pe_utilization.webp
 │   │   ├── systolic_4x4_slice_logic.png
 │   │   ├── matrix_controller_slice_logic.png
-│   │   └── accelerator_selftest_utilization.webp
+│   │   ├── accelerator_selftest_utilization.webp
+│   │   ├── fpga_accelerator_utilization.webp
+│   │   ├── fpga_accelerator_utilization.rpt
+│   │   └── fpga_accelerator_hierarchy.rpt
 │   ├── timing/
-│   │   └── accelerator_selftest_timing.png
+│   │   ├── accelerator_selftest_timing.png
+│   │   ├── fpga_accelerator_timing.png
+│   │   ├── fpga_accelerator_timing.rpt
+│   │   └── fpga_accelerator_clocks.rpt
 │   ├── hardware_verification/
 │   │   ├── uart_echo_hardware_test.webp
 │   │   ├── matrix_accelerator_hardware_test.webp
-│   │   └── fpga_inference_results.png
+│   │   ├── fpga_inference_results.png
+│   │   └── benchmark_results.png
 │   ├── software_verification/
 │   │   └── int8_software_results.png
+│   ├── benchmarks/
+│   │   ├── performance_comparison.png
+│   │   ├── fpga_latency_distribution.png
+│   │   ├── matrix_latency_samples.csv
+│   │   └── inference_trials.csv
 │   ├── detector_pulses.png
 │   ├── detector_confusion.png
 │   ├── detector_int8_confusion.png
@@ -201,6 +214,10 @@ Python Host (NumPy / PySerial)
 - Implemented INT8 quantization and ran neural network matrix operations on the FPGA
 - Achieved 97.83% classification accuracy and verified all 4,800 matrix output values against NumPy
 
+### Session 12
+- Benchmarked CPU and FPGA inference and verified 100 randomized matrix tests
+- Analyzed final resource utilization, timing closure, and UART communication overhead
+
 ## Resource Utilization
 
 ### 2x2 Systolic Array
@@ -238,6 +255,15 @@ Python Host (NumPy / PySerial)
 | Flip-Flops | 542 | 29,200 | 1.86% |
 | DSP48E1 | 16 | 80 | 20.00% |
 | I/O | 3 | 150 | 2.00% |
+
+### Full FPGA Accelerator
+
+| Resource | Used | Available | Utilization |
+|---|---:|---:|---:|
+| LUTs | 468 | 14,600 | 3.21% |
+| Flip-Flops | 1,155 | 29,200 | 3.96% |
+| DSP48E1 | 16 | 80 | 20.00% |
+| I/O | 4 | 150 | 2.67% |
 
 ### UART Performance and Verification
 
@@ -288,7 +314,7 @@ Python Host (NumPy / PySerial)
 | Measured Minimum Transaction Latency | 13.766 ms |
 | Measured Maximum Transaction Latency | 15.843 ms |
 
-### Accelerator Self-Test Timing Summary
+### Accelerator Self Test Timing Summary
 
 | Parameter | Value |
 |---|---:|
@@ -300,7 +326,28 @@ Python Host (NumPy / PySerial)
 | Failing Timing Endpoints | 0 |
 | Timing Constraints Met | Yes |
 
+### Full FPGA Accelerator Timing Summary
+
+| Parameter | Value |
+|---|---:|
+| Clock Frequency | 12 MHz |
+| Worst Negative Slack (WNS) | +71.425 ns |
+| Worst Hold Slack (WHS) | +0.130 ns |
+| Total Negative Slack (TNS) | 0 ns |
+| Total Hold Slack (THS) | 0 ns |
+| Worst Pulse Width Slack | +41.166 ns |
+| Failing Timing Endpoints | 0 |
+| Timing Constraints Met | Yes |
+
 ## RTL and Hardware Verification
+
+### Full FPGA Accelerator Resource Utilization
+
+![Full Accelerator Utilization](results/synthesis/fpga_accelerator_utilization.webp)
+
+### Full FPGA Accelerator Timing Closure
+
+![Full Accelerator Timing](results/timing/fpga_accelerator_timing.png)
 
 ### Matrix Controller Simulation
 
@@ -381,6 +428,63 @@ The FPGA matrix results matched the INT8 software reference exactly.
 
 ![FPGA Inference Results](results/hardware_verification/fpga_inference_results.png)
 
+## Performance Benchmarking
+
+### Matrix Multiplication Benchmark
+
+| Parameter | Value |
+|---|---:|
+| Randomized Matrix Tests | 100/100 passed |
+| Verified INT32 Outputs | 1600/1600 |
+| CPU Mean Latency | 0.006601 ms |
+| FPGA Mean Transaction Latency | 15.985 ms |
+| FPGA Median Transaction Latency | 15.984 ms |
+| FPGA 95th Percentile Latency | 16.285 ms |
+| FPGA Internal Transaction Latency | 1 us |
+
+### Detector Classification Benchmark
+
+| Parameter | Float CPU | INT8 CPU | INT8 FPGA |
+|---|---:|---:|---:|
+| Accuracy | 97.67% | 97.83% | 97.83% |
+| Test Events | 600 | 600 | 600 |
+| Total Inference Time (s) | 0.000030 | 0.005480 | 4.799413 |
+| Amortized Latency (ms/event) | 0.000050 | 0.009133 | 7.999021 |
+| Throughput (events/s) | 20,033,373 | 109,488 | 125.02 |
+
+Benchmark measurements exclude model loading, initial feature
+normalization, serial connection setup, weight preparation, and plotting.
+
+### Communication Overhead
+
+| Parameter | Value |
+|---|---:|
+| Mean FPGA Transaction Latency | 15.985 ms |
+| Ideal UART Transmission Time | 8.854 ms |
+| Internal Transaction Latency | 0.001 ms |
+| Estimated Remaining Overhead | 7.130 ms |
+
+The FPGA performs matrix multiplication in 1 us internally,
+but USB-UART communication and host overhead limit overall
+performance. The current implementation is slower than NumPy
+for end-to-end inference.
+
+### Performance Comparison
+
+![Performance Comparison](results/benchmarks/performance_comparison.png)
+
+### FPGA Latency Distribution
+
+![FPGA Latency Distribution](results/benchmarks/fpga_latency_distribution.png)
+
+### Benchmark Verification
+
+[Benchmark Terminal Results](results/hardware_verification/benchmark_results.png)
+
+[Matrix Latency Data](results/benchmarks/matrix_latency_samples.csv)
+
+[Inference Benchmark Data](results/benchmarks/inference_trials.csv)
+
 ## Running the Accelerator
 
 Install the required Python dependencies:
@@ -429,3 +533,15 @@ Replace COM6 with the appropriate serial port.
 The program runs inference on 600 synthetic detector signals,
 verifies FPGA matrix outputs against NumPy, and measures
 classification accuracy, latency, and throughput.
+
+### Running Performance Benchmarks
+
+Program the FPGA with the accelerator bitstream and run:
+
+```bash
+python python/benchmark_accelerator.py COM6
+```
+
+The program verifies randomized matrix multiplication tests,
+compares CPU and FPGA-assisted inference performance, and
+exports benchmark data and graphs.
