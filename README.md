@@ -13,6 +13,8 @@ An FPGA-based hardware accelerator for quantized AI inference and synthetic part
 - Python and PySerial
 - NumPy
 - Onboard USB-UART interface
+- Scikit-learn
+- Matplotlib
 
 ## Target Architecture
 
@@ -70,7 +72,9 @@ Python Host (NumPy / PySerial)
 - [x] UART communication protocol
 - [x] Python reference model
 - [x] Python-to-FPGA matrix multiplication
-- [ ] Particle detector event classification
+- [x] Synthetic detector signal generation
+- [x] Detector classification neural network training
+- [ ] INT8 quantization and FPGA accelerated inference
 - [ ] Performance benchmarking
 
 ## Repository Structure
@@ -109,7 +113,16 @@ Python Host (NumPy / PySerial)
 │   └── tb_matrix_packet_controller.vhd
 ├── python/
 │   ├── test_uart_echo.py
-│   └── fpga_interface.py
+│   ├── fpga_interface.py
+│   ├── generate_signals.py
+│   └── train_detector.py
+├── data/
+│   └── detector_test.npz
+├── model/
+│   └── detector_model.npz
+├── results/
+│   ├── detector_pulses.png
+│   └── detector_confusion.png
 ├── .gitignore
 ├── LICENSE
 └── README.md
@@ -155,6 +168,10 @@ Python Host (NumPy / PySerial)
 ### Session 9
 - Implemented a UART packet controller with checksum validation and integrated the complete FPGA accelerator
 - Developed a Python interface and verified FPGA matrix multiplication against NumPy reference results
+
+### Session 10
+- Generated 3,000 synthetic detector signals and trained a compact 4-4-3 neural network
+- Achieved 97.67% classification accuracy and verified independent NumPy inference
 
 ## Resource Utilization
 
@@ -240,12 +257,42 @@ Python Host (NumPy / PySerial)
 | Randomized Matrix Tests | 20/20 passed |
 | Output Values Verified | 368 |
 
+## Detector Signal Classification
+
+A compact neural network was developed to classify synthetic detector
+signals into noise, single-pulse, and pile-up categories.
+The network architecture was designed to integrate with the 4x4
+INT8 systolic array.
+
+| Parameter | Value |
+|---|---:|
+| Dataset Size | 3,000 |
+| Samples per Signal | 128 |
+| Extracted Features | 4 |
+| Training Examples | 2,400 |
+| Testing Examples | 600 |
+| Network Architecture | 4-4-3 |
+| Trainable Parameters | 35 |
+| Floating-Point Test Accuracy | 97.67% |
+| Noise Recall | 100% |
+| Single-Pulse Recall | 98% |
+| Pile-up Recall | 95% |
+| Manual NumPy Inference Verification | Passed |
+
+### Example Detector Signals
+
+![Detector Signals](results/detector_pulses.png)
+
+### Confusion Matrix
+
+![Confusion Matrix](results/detector_confusion.png)
+
 ## Running the Accelerator
 
 Install the required Python dependencies:
 
 ```bash
-pip install numpy pyserial
+pip install numpy pyserial scikit-learn matplotlib
 ```
 
 Program the Arty S7-25 with the `fpga_matrix_accelerator` bitstream and run:
@@ -257,3 +304,15 @@ python python/fpga_interface.py COM6
 Replace `COM6` with the appropriate serial port.
 
 The program transmits INT8 matrices to the FPGA, receives the INT32 results, verifies correctness against NumPy, and measures transaction latency.
+
+### Training the Detector Classification Model
+
+Generate the synthetic detector dataset and train the neural network:
+
+```bash
+python python/generate_signals.py
+python python/train_detector.py
+```
+
+The training program evaluates classification accuracy, generates a
+confusion matrix, and exports model parameters for quantized inference.
