@@ -15,17 +15,6 @@ The project uses Python and UART communication to support AI inference and synth
 - 20% DSP utilization with zero constrained timing violations
 - 125.02 events/s benchmarked FPGA-assisted inference throughput
 
-## Limitations and Future Improvements
-
-- USB-UART communication limits end-to-end throughput.
-- Feature extraction, activation functions, and requantization
-  are performed on the host computer.
-- The classifier was evaluated using synthetic detector signals,
-  rather than measurements from a physical detector.
-- Investigate higher clock frequencies, on-chip weight storage,
-  larger systolic arrays, and faster communication interfaces.
-- Move additional neural network operations into FPGA hardware.
-
 ## Hardware and Tools
 
 - Digilent Arty S7-25
@@ -187,6 +176,7 @@ Each processing element accumulates its partial sum in a
 │   │   ├── uart_echo_hardware_test.webp
 │   │   ├── matrix_accelerator_hardware_test.webp
 │   │   ├── fpga_inference_results.png
+│   │   ├── fpga_setup.jpg
 │   │   └── benchmark_results.png
 │   ├── software_verification/
 │   │   └── int8_software_results.png
@@ -201,6 +191,7 @@ Each processing element accumulates its partial sum in a
 │   └── detector_fpga_confusion.png
 ├── .gitignore
 ├── LICENSE
+├── requirements.txt
 └── README.md
 ```
 
@@ -256,6 +247,10 @@ Each processing element accumulates its partial sum in a
 ### Session 12
 - Benchmarked CPU and FPGA inference and verified 100 randomized matrix tests
 - Analyzed final resource utilization, timing closure, and UART communication overhead
+
+### Session 13
+- Completed project documentation, architecture diagrams, and reproducibility instructions
+- Prepared the final hardware demonstration and summarized verification and performance results
 
 ## Resource Utilization
 
@@ -379,6 +374,13 @@ Each processing element accumulates its partial sum in a
 | Timing Constraints Met | Yes |
 
 ## RTL and Hardware Verification
+
+### Physical FPGA Setup
+
+![FPGA Setup](results/hardware_verification/fpga_setup.jpg)
+
+Arty S7-25 running FPGA-accelerated INT8 inference on
+600 synthetic detector signals with 97.83% classification accuracy.
 
 ### Full FPGA Accelerator Resource Utilization
 
@@ -553,6 +555,17 @@ for end-to-end inference.
 [Matrix Latency Data](results/benchmarks/matrix_latency_samples.csv)
 
 [Inference Benchmark Data](results/benchmarks/inference_trials.csv)
+
+## Limitations and Future Improvements
+
+- USB-UART communication limits end-to-end throughput.
+- Feature extraction, activation functions, and requantization
+  are performed on the host computer.
+- The classifier was evaluated using synthetic detector signals,
+  rather than measurements from a physical detector.
+- Investigate higher clock frequencies, on-chip weight storage,
+  larger systolic arrays, and faster communication interfaces.
+- Move additional neural network operations into FPGA hardware.
 
 ## Running the Accelerator
 
