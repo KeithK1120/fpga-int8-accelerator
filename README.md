@@ -574,7 +574,7 @@ for end-to-end inference.
 1. Create an RTL project in AMD Vivado 2025.2.
 2. Select the Spartan-7 xc7s25csga324-1 FPGA.
 3. Add the required VHDL source files from rtl/.
-4. Add the final accelerator XDC constraint file.
+4. Add `hardware_test/arty_uart_echo.xdc` as the active constraint file.
 5. Set fpga_matrix_accelerator as the top-level module.
 6. Run synthesis, implementation, and bitstream generation.
 7. Program the Arty S7-25 using Vivado Hardware Manager.
