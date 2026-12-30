@@ -5,6 +5,27 @@
 An FPGA-based INT8 matrix multiplication accelerator built from scratch in VHDL using a 4x4 systolic array. 
 The project uses Python and UART communication to support AI inference and synthetic detector signal classification.
 
+## Key Results
+
+- 16 parallel INT8 MAC units with INT32 accumulators
+- 1 us internal matrix transaction latency at 12 MHz
+- 97.83% accuracy on 600 synthetic detector test events
+- 4,800/4,800 FPGA inference matrix outputs verified against NumPy
+- 100/100 additional randomized matrix tests passed
+- 20% DSP utilization with zero constrained timing violations
+- 125.02 events/s benchmarked FPGA-assisted inference throughput
+
+## Limitations and Future Improvements
+
+- USB-UART communication limits end-to-end throughput.
+- Feature extraction, activation functions, and requantization
+  are performed on the host computer.
+- The classifier was evaluated using synthetic detector signals,
+  rather than measurements from a physical detector.
+- Investigate higher clock frequencies, on-chip weight storage,
+  larger systolic arrays, and faster communication interfaces.
+- Move additional neural network operations into FPGA hardware.
+
 ## Hardware and Tools
 
 - Digilent Arty S7-25
@@ -43,21 +64,38 @@ The project uses Python and UART communication to support AI inference and synth
 
 ## System Architecture
 
+```mermaid
+flowchart TD
+    HOST["Python Host"]
+    UART["USB-UART Interface"]
+
+    subgraph FPGA["Spartan-7 FPGA"]
+        RX["UART Receiver"]
+        TX["UART Transmitter"]
+        PACKET["Matrix Packet Controller"]
+        CTRL["Matrix Controller"]
+        ARRAY["4x4 INT8 Systolic Array"]
+        PE["16 Parallel MAC Units"]
+
+        RX --> PACKET
+        PACKET --> TX
+        PACKET <-->|Matrices and results| CTRL
+        CTRL <-->|Scheduled operands and accumulators| ARRAY
+        ARRAY --- PE
+    end
+
+    HOST <--> UART
+    UART -->|35-byte request| RX
+    TX -->|67-byte response| UART
 ```
-Python Host (NumPy / PySerial)
-              |
-         USB-UART
-              |
-       UART RX / TX
-              |
-    Matrix Packet Controller
-              |
-      Matrix Controller
-              |
-    4x4 INT8 Systolic Array
-              |
-     16 Parallel MAC Units
-```
+
+### Systolic Array Dataflow
+
+The accelerator uses an output-stationary systolic array
+with 16 processing elements. Matrix A operands propagate
+horizontally, while matrix B operands propagate vertically.
+Each processing element accumulates its partial sum in a
+32-bit accumulator until the matrix multiplication is complete.
 
 ## Project Roadmap
 
@@ -397,7 +435,20 @@ INT8 systolic array.
 
 ![Confusion Matrix](results/detector_confusion.png)
 
-### FPGA-Accelerated INT8 Inference
+### FPGA Accelerated INT8 Inference
+
+```mermaid
+flowchart TD
+    A["Four Detector Events"] --> B["Feature Normalization and INT8 Quantization"]
+    B --> C["Layer 1 Matrix Multiplication - FPGA"]
+    C --> D["Rescaling, Bias, ReLU and Requantization - Python"]
+    D --> E["Layer 2 Matrix Multiplication - FPGA"]
+    E --> F["Rescaling, Bias and Argmax - Python"]
+    F --> G["Noise / Single Pulse / Pile-up"]
+
+    style C fill:#2563eb,color:#ffffff
+    style E fill:#2563eb,color:#ffffff
+```
 
 The trained neural network was quantized to INT8, with matrix
 multiplication performed on the FPGA and the remaining
@@ -431,6 +482,19 @@ The FPGA matrix results matched the INT8 software reference exactly.
 
 ## Performance Benchmarking
 
+### Computational Performance
+
+| Metric | Value |
+|---|---:|
+| Theoretical Peak Performance | 384 MOPS |
+| Useful Compute Throughput per Matrix | 153.6 MOPS |
+| Internal Transaction Throughput | 128 MOPS |
+| Measured End-to-End Matrix Throughput | 8.01 KOPS |
+
+Performance calculations count a multiplication and an
+addition as two operations. Theoretical and internal
+throughput exclude USB-UART communication overhead.
+
 ### Matrix Multiplication Benchmark
 
 | Parameter | Value |
@@ -452,6 +516,10 @@ The FPGA matrix results matched the INT8 software reference exactly.
 | Total Inference Time (s) | 0.000030 | 0.005480 | 4.799413 |
 | Amortized Latency (ms/event) | 0.000050 | 0.009133 | 7.999021 |
 | Throughput (events/s) | 20,033,373 | 109,488 | 125.02 |
+
+The inference benchmark uses preprocessed features and a small
+neural network. Floating-point CPU inference uses vectorized NumPy
+operations, while INT8 inference processes four events per batch.
 
 Benchmark measurements exclude model loading, initial feature
 normalization, serial connection setup, weight preparation, and plotting.
@@ -488,10 +556,20 @@ for end-to-end inference.
 
 ## Running the Accelerator
 
+### Building the FPGA Design
+
+1. Create an RTL project in AMD Vivado 2025.2.
+2. Select the Spartan-7 xc7s25csga324-1 FPGA.
+3. Add the required VHDL source files from rtl/.
+4. Add the final accelerator XDC constraint file.
+5. Set fpga_matrix_accelerator as the top-level module.
+6. Run synthesis, implementation, and bitstream generation.
+7. Program the Arty S7-25 using Vivado Hardware Manager.
+
 Install the required Python dependencies:
 
 ```bash
-pip install numpy pyserial scikit-learn matplotlib
+pip install -r requirements.txt
 ```
 
 Program the Arty S7-25 with the `fpga_matrix_accelerator` bitstream and run:
