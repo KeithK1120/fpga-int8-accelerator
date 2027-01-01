@@ -48,8 +48,8 @@ flowchart TD
     end
 
     HOST <--> UART
-    UART -->|35-byte request| RX
-    TX -->|67-byte response| UART
+    UART -->|35 byte request| RX
+    TX -->|67 byte response| UART
 ```
 
 ### Systolic Array Dataflow
